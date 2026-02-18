@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<title>Romantic Calculator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    font-family: system-ui, sans-serif;
+    background: linear-gradient(135deg,#6a11cb,#8e2de2);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    transition:background 1.2s ease;
+}
+
+.calculator{
+    width:300px;
+    backdrop-filter: blur(12px);
+    background: rgba(255,255,255,0.15);
+    border-radius:28px;
+    padding:18px;
+    box-shadow:0 20px 40px rgba(0,0,0,0.3);
+}
+
+.display{
+    color:white;
+    font-size:38px;
+    text-align:right;
+    padding:20px 10px;
+    min-height:60px;
+}
+
+.keys{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px;
+}
+
+button{
+    border:none;
+    border-radius:18px;
+    padding:16px 0;
+    font-size:18px;
+    color:white;
+    background:rgba(255,255,255,0.18);
+    cursor:pointer;
+    transition:.2s;
+}
+
+button:active{
+    transform:scale(.92);
+}
+
+.equal{
+    background:#2ecc71;
+}
+
+/* ---------- romantic modal ---------- */
+
+.modal{
+    position:fixed;
+    inset:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:rgba(0,0,0,.4);
+    backdrop-filter:blur(8px);
+    opacity:0;
+    pointer-events:none;
+    transition:.4s;
+}
+
+.modal.show{
+    opacity:1;
+    pointer-events:auto;
+}
+
+.modal-box{
+    width:280px;
+    padding:28px;
+    border-radius:26px;
+    background:rgba(255,255,255,.15);
+    text-align:center;
+    color:white;
+    box-shadow:0 20px 40px rgba(0,0,0,.35);
+}
+
+.hearts{
+    font-size:28px;
+    animation:float 2.5s infinite ease-in-out;
+}
+
+@keyframes float{
+    0%{transform:translateY(0)}
+    50%{transform:translateY(-10px)}
+    100%{transform:translateY(0)}
+}
+
+.star{
+    font-size:50px;
+    margin:18px 0;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.star:hover{
+    transform:scale(1.15);
+}
+
+.romantic-text{
+    margin-top:10px;
+    opacity:0;
+    transform:scale(.8);
+    font-weight:700;
+    line-height:1.4;
+    background:linear-gradient(90deg,#6b3e1e,#ffcc33,#6b3e1e);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    animation:shine 3s linear infinite;
+}
+
+.show-text{
+    opacity:1;
+    transform:scale(1);
+    transition:.6s ease;
+}
+
+@keyframes shine{
+    from{background-position:0%}
+    to{background-position:200%}
+}
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+    <div class="display" id="display">0</div>
+
+    <div class="keys">
+        <button onclick="clearAll()">AC</button>
+        <button onclick="del()">⌫</button>
+        <button onclick="press('%')">%</button>
+        <button onclick="press('/')">÷</button>
+
+        <button onclick="press('7')">7</button>
+        <button onclick="press('8')">8</button>
+        <button onclick="press('9')">9</button>
+        <button onclick="press('*')">×</button>
+
+        <button onclick="press('4')">4</button>
+        <button onclick="press('5')">5</button>
+        <button onclick="press('6')">6</button>
+        <button onclick="press('-')">−</button>
+
+        <button onclick="press('1')">1</button>
+        <button onclick="press('2')">2</button>
+        <button onclick="press('3')">3</button>
+        <button onclick="press('+')">+</button>
+
+        <button onclick="press('0')">0</button>
+        <button onclick="press('.')">.</button>
+        <button class="equal" style="grid-column: span 2" onclick="calculate()">=</button>
+    </div>
+</div>
+
+<!-- romantic window -->
+<div class="modal" id="modal">
+    <div class="modal-box">
+        <div class="hearts">💗 💕 💖</div>
+
+        <div class="star" onclick="showLove()">⭐</div>
+
+        <div id="loveText" class="romantic-text">
+            তুমি কি আমার হবে<br>I love you
+        </div>
+    </div>
+</div>
+
+<script>
+let exp = "";
+
+function press(v){
+    exp += v;
+    update();
+}
+
+function update(){
+    document.getElementById("display").innerText = exp || "0";
+}
+
+function clearAll(){
+    exp="";
+    update();
+}
+
+function del(){
+    exp = exp.slice(0,-1);
+    update();
+}
+
+function calculate(){
+    let clean = exp.replace(/×/g,"*").replace(/÷/g,"/");
+
+    let result;
+
+    try{
+        result = eval(clean);
+    }catch{
+        result = "Error";
+    }
+
+    document.getElementById("display").innerText = result;
+
+    checkSpecial(clean, result);
+
+    exp = result.toString();
+}
+
+function checkSpecial(expression, result){
+    if(!expression.includes("+")) return;
+
+    let parts = expression.split("+");
+
+    if(parts.length !== 2) return;
+
+    let a = parseInt(parts[0]);
+    let b = parseInt(parts[1]);
+
+    // শুধুমাত্র 23 + 12 বা 12 + 23 হলে মডাল দেখাও
+    if(
+        (a === 23 && b === 12) ||
+        (a === 12 && b === 23)
+    ){
+        document.getElementById("modal").classList.add("show");
+    }
+}
+
+function showLove(){
+    document.body.style.background =
+        "linear-gradient(135deg,#6b3e1e,#ffcc33)";
+
+    const text = document.getElementById("loveText");
+    text.classList.add("show-text");
+}
+
+// click outside to close
+document.getElementById("modal").addEventListener("click",e=>{
+    if(e.target.id==="modal"){
+        e.currentTarget.classList.remove("show");
+    }
+});
+</script>
+
+</body>
+</html>
